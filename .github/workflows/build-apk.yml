@@ -1,0 +1,37 @@
+name: Build Android APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APK
+        run: |
+          DIR=$(dirname "$(find . -name settings.gradle -not -path './.git/*' | head -n 1)")
+          if [ ! -f "$DIR/settings.gradle" ]; then
+            echo "::error::Project files not found - upload the contents of the CrownAndConquest folder"
+            exit 1
+          fi
+          echo "Building in $DIR"
+          cd "$DIR"
+          gradle assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/GrandDominion.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GrandDominion-apk
+          path: GrandDominion.apk
