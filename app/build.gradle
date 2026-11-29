@@ -1,0 +1,54 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.crownconquest.game'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.crownconquest.game'
+        minSdk 24
+        targetSdk 34
+        // Each GitHub build gets a higher version automatically, so updates always install over the old app.
+        def run = (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
+        versionCode 100 + run
+        versionName "6.0.${run}"
+    }
+
+    // Release signing is optional: set these four environment variables (or GitHub secrets) to sign a release build.
+    def ks = System.getenv('CC_KEYSTORE_FILE')
+    signingConfigs {
+        // Fixed debug key so every GitHub build can install over the previous one (keeps your saves).
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+        release {
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('CC_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('CC_KEY_ALIAS')
+                keyPassword System.getenv('CC_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ks) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}
